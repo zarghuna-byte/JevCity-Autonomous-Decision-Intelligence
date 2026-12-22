@@ -125,6 +125,7 @@ export const api = {
   startSimulation: (params?: {
     session_seed?: number;
     scenario_seed?: number;
+    exercise?: {mode:'single'|'multi'|'scarcity';fleet_size:number;interval?:number};
     recording?: string | null;
     speed?: number;
   }): Promise<SimulationActionResponse> =>
@@ -134,6 +135,7 @@ export const api = {
         session_seed: params?.session_seed ?? 42,
         scenario_seed: params?.scenario_seed ?? 7,
         recording: params?.recording ?? null,
+        exercise:params?.exercise,
         speed: params?.speed ?? 1.0,
       }),
     }),

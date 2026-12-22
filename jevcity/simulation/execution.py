@@ -125,7 +125,7 @@ class Execution:
         self.clock = self.engine.simulation.clock
         self.last = self.clock.now
 
-    def enable(self, speed):
+    def enable(self, speed, station_overrides=None):
         if speed not in (1, 2, 4, 8, 16):
             raise ValueError("Unsupported speed")
         self.speed = speed
@@ -137,6 +137,9 @@ class Execution:
             raise ValueError("Local road data unavailable")
         sim = self.engine.simulation
         for unit in sim.pool.all():
+            if station_overrides and unit.resource_id in station_overrides:
+                self.stations[unit.resource_id] = station_overrides[unit.resource_id]
+                continue
             center = project(*ZONE_CENTROIDS[unit.zone])
             # Synthetic station lots, staggered per category. No live GPS.
             shift = list(ResourceType).index(unit.type)

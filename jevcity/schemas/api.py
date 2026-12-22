@@ -214,9 +214,18 @@ class FeedRefreshResponse(BaseModel):
     feed_errors: int = Field(ge=0)
 
 
+class CityExerciseRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    mode: Literal["single", "multi", "scarcity"]
+    fleet_size: int = Field(default=70, ge=60, le=80)
+    interval: int | None = Field(default=None, ge=15, le=300)
+
+
 class SimulationStartRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+    exercise: CityExerciseRequest | None = None
     session_seed: int = 42
     scenario_seed: int = 7
     recording: str | None = Field(

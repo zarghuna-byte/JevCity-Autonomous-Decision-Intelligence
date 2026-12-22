@@ -30,6 +30,7 @@ from jevcity.simulation.execution import Execution
 from jevcity.api.access import DEV_ORIGINS, Access, _client_key
 from jevcity.api.body_limit import BodyLimit
 from jevcity.api.history_routes import history_router
+from jevcity.simulation.city_exercise import CityExercise
 from jevcity.api.unit_routes import RoutePreview, preview_route
 from jevcity.audit.log import AuditLog
 from jevcity.decision_engine.engine import (
@@ -237,11 +238,16 @@ def create_app(
     check_token_env()
     access = Access.from_env()
 
+    exercise: CityExercise | None = None
+
     def drive(stop):
         while not stop.wait(0.25):
             with engine.lock:
                 execution.pulse()
-                recorder.capture()
+                if exercise is not None and engine.simulation.running and exercise.advance(engine.simulation):
+                    engine.process_pending()
+                    execution.sync()
+            recorder.capture()
             recorder.flush()
 
     def serialized(fn):
@@ -518,6 +524,15 @@ def create_app(
     @app.post("/api/simulation/start", response_model=SimulationActionResponse)
     @serialized
     def sim_start(req: SimulationStartRequest, request: Request) -> SimulationActionResponse:
+        nonlocal exercise
+        requested = None
+        if req.exercise:
+            if feed_mode != FeedMode.MOCK or engine.simulation.uses_station_fleet or req.recording:
+                raise HTTPException(409, "City exercises require a new mock session")
+            try:
+                requested = CityExercise(req.exercise.mode, req.exercise.fleet_size, req.exercise.interval)
+            except ValueError as exc:
+                raise HTTPException(422, str(exc)) from exc
         records = None
         if req.recording is not None:
             try:
@@ -528,6 +543,15 @@ def create_app(
         engine.simulation.start(req.session_seed, req.scenario_seed)
         engine.reset_session()
         execution.reset()
+        exercise = requested
+        if exercise:
+            engine.simulation.pool = exercise.pool
+            execution.enable(4, exercise.stations)
+            ids = exercise.begin(engine.simulation)
+            decisions = engine.process_pending()
+            return SimulationActionResponse(
+                incident_id=ids[0], decision_ids=[item.decision_id for item in decisions]
+            )
         if records is None:
             return SimulationActionResponse()
         if records and engine.simulation.uses_station_fleet:
@@ -557,6 +581,8 @@ def create_app(
     @app.post("/api/simulation/reset", response_model=SimulationActionResponse)
     @serialized
     def sim_reset(req: SimulationResetRequest, request: Request) -> SimulationActionResponse:
+        nonlocal exercise
+        exercise = None
         engine.audit_session_end(actor=access.signer(request, "operator"), what="Reset")
         engine.simulation.reset(SeedConfig(req.session_seed, req.scenario_seed))
         engine.reset_session()

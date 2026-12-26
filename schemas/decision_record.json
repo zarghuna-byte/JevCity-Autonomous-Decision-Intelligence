@@ -1,0 +1,957 @@
+{
+  "$defs": {
+    "AnomalyOutput": {
+      "additionalProperties": false,
+      "properties": {
+        "data_quality_anomaly": {
+          "title": "Data Quality Anomaly",
+          "type": "boolean"
+        },
+        "data_quality_score": {
+          "description": "badness: higher = more anomalous",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Data Quality Score",
+          "type": "number"
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "situational_anomaly": {
+          "title": "Situational Anomaly",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "data_quality_anomaly",
+        "data_quality_score",
+        "situational_anomaly"
+      ],
+      "title": "AnomalyOutput",
+      "type": "object"
+    },
+    "DataQualitySignal": {
+      "additionalProperties": false,
+      "properties": {
+        "anomaly": {
+          "default": false,
+          "title": "Anomaly",
+          "type": "boolean"
+        },
+        "data_quality_score": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Data Quality Score",
+          "type": "number"
+        },
+        "reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "data_quality_score"
+      ],
+      "title": "DataQualitySignal",
+      "type": "object"
+    },
+    "DecisionSource": {
+      "enum": [
+        "laya_proposed",
+        "policy_finalized",
+        "fallback_rule",
+        "human_required"
+      ],
+      "title": "DecisionSource",
+      "type": "string"
+    },
+    "DecisionState": {
+      "enum": [
+        "AUTO_APPROVED",
+        "HOLD_FOR_HUMAN",
+        "REJECTED_INPUT",
+        "CONTENTION_ESCALATION",
+        "OVERRIDE_ACTIVE",
+        "MODEL_DEGRADED"
+      ],
+      "title": "DecisionState",
+      "type": "string"
+    },
+    "ImpactTier": {
+      "enum": [
+        "LOW",
+        "HIGH",
+        "BREAK_GLASS"
+      ],
+      "title": "ImpactTier",
+      "type": "string"
+    },
+    "LayaBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "answer_confidence_priority": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Answer Confidence Priority"
+        },
+        "checkpoint": {
+          "title": "Checkpoint",
+          "type": "string"
+        },
+        "device": {
+          "title": "Device",
+          "type": "string"
+        },
+        "distribution": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Distribution",
+          "type": "object"
+        },
+        "final_decision_source": {
+          "$ref": "#/$defs/DecisionSource",
+          "default": "policy_finalized"
+        },
+        "guardrail_applied": {
+          "default": true,
+          "title": "Guardrail Applied",
+          "type": "boolean"
+        },
+        "latency_ms": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Latency Ms",
+          "type": "number"
+        },
+        "questions_hash": {
+          "default": "",
+          "title": "Questions Hash",
+          "type": "string"
+        },
+        "recommended_resource_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ResourceType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "router_model": {
+          "title": "Router Model",
+          "type": "string"
+        },
+        "state_hash": {
+          "default": "",
+          "title": "State Hash",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/LayaStatus"
+        },
+        "suggested_needs_human_review": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Suggested Needs Human Review"
+        },
+        "suggested_priority": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Priority"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "status",
+        "checkpoint",
+        "router_model",
+        "device"
+      ],
+      "title": "LayaBlock",
+      "type": "object"
+    },
+    "LayaStatus": {
+      "enum": [
+        "ok",
+        "error",
+        "timeout",
+        "invalid_response",
+        "unavailable"
+      ],
+      "title": "LayaStatus",
+      "type": "string"
+    },
+    "LineageBlock": {
+      "additionalProperties": false,
+      "description": "Structured decision lineage: evidence scores -> decisive policy clause (enhancement 3).",
+      "properties": {
+        "clause_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Clause Id"
+        },
+        "expression": {
+          "minLength": 1,
+          "title": "Expression",
+          "type": "string"
+        },
+        "terms": {
+          "items": {
+            "$ref": "#/$defs/LineageTerm"
+          },
+          "minItems": 1,
+          "title": "Terms",
+          "type": "array"
+        }
+      },
+      "required": [
+        "terms",
+        "expression"
+      ],
+      "title": "LineageBlock",
+      "type": "object"
+    },
+    "LineageTerm": {
+      "additionalProperties": false,
+      "description": "One normalised evidence contribution (enhancement 3: all terms on a common 0-1 scale).",
+      "properties": {
+        "direction": {
+          "enum": [
+            "positive",
+            "negative",
+            "neutral"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "score": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Score",
+          "type": "number"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "score",
+        "direction",
+        "source"
+      ],
+      "title": "LineageTerm",
+      "type": "object"
+    },
+    "ModelStatus": {
+      "enum": [
+        "ok",
+        "error",
+        "timeout",
+        "invalid_input"
+      ],
+      "title": "ModelStatus",
+      "type": "string"
+    },
+    "OverrideContextCode": {
+      "enum": [
+        "SCENE_REPORT",
+        "COMMAND_ORDER",
+        "ROAD_CONDITION",
+        "SENSOR_FAILURE",
+        "EXTERNAL_AGENCY",
+        "OTHER"
+      ],
+      "title": "OverrideContextCode",
+      "type": "string"
+    },
+    "OverrideReasonCode": {
+      "enum": [
+        "POLICY_CLAUSE",
+        "POLICY_GAP",
+        "EXTERNAL_CONTEXT"
+      ],
+      "title": "OverrideReasonCode",
+      "type": "string"
+    },
+    "OverrideRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "break_glass": {
+          "default": false,
+          "title": "Break Glass",
+          "type": "boolean"
+        },
+        "cited_clause": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cited Clause"
+        },
+        "context_code": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OverrideContextCode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "impact_tier": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ImpactTier"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "operator_id": {
+          "title": "Operator Id",
+          "type": "string"
+        },
+        "override_type": {
+          "$ref": "#/$defs/OverrideType"
+        },
+        "previous_priority": {
+          "$ref": "#/$defs/Priority"
+        },
+        "previous_state": {
+          "$ref": "#/$defs/DecisionState"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "reason_code": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OverrideReasonCode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        }
+      },
+      "required": [
+        "operator_id",
+        "override_type",
+        "reason",
+        "timestamp",
+        "previous_state",
+        "previous_priority"
+      ],
+      "title": "OverrideRecord",
+      "type": "object"
+    },
+    "OverrideType": {
+      "enum": [
+        "CHANGE_PRIORITY",
+        "ASSIGN_RESOURCES",
+        "DISMISS_INCIDENT",
+        "ESCALATE_TO_HUMAN",
+        "MARK_DATA_UNTRUSTED",
+        "OVERRIDE_AUTOMATION_HOLD"
+      ],
+      "title": "OverrideType",
+      "type": "string"
+    },
+    "PolicyPosition": {
+      "enum": [
+        "RESPONSE_TIME",
+        "EQUITY",
+        "ECO"
+      ],
+      "title": "PolicyPosition",
+      "type": "string"
+    },
+    "Priority": {
+      "enum": [
+        "LOW",
+        "MEDIUM",
+        "HIGH",
+        "CRITICAL"
+      ],
+      "title": "Priority",
+      "type": "string"
+    },
+    "ResourceStatus": {
+      "enum": [
+        "available",
+        "assigned",
+        "busy",
+        "offline"
+      ],
+      "title": "ResourceStatus",
+      "type": "string"
+    },
+    "ResourceType": {
+      "enum": [
+        "ambulance",
+        "fire_truck",
+        "police_unit",
+        "flood_response_unit",
+        "traffic_management_unit"
+      ],
+      "title": "ResourceType",
+      "type": "string"
+    },
+    "SeveritySignal": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "prediction": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prediction"
+        },
+        "status": {
+          "$ref": "#/$defs/ModelStatus",
+          "default": "ok"
+        }
+      },
+      "title": "SeveritySignal",
+      "type": "object"
+    },
+    "Signals": {
+      "additionalProperties": false,
+      "properties": {
+        "anomaly": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AnomalyOutput"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "data_quality": {
+          "$ref": "#/$defs/DataQualitySignal"
+        },
+        "severity": {
+          "$ref": "#/$defs/SeveritySignal"
+        },
+        "situational_anomaly": {
+          "default": false,
+          "title": "Situational Anomaly",
+          "type": "boolean"
+        },
+        "traffic": {
+          "$ref": "#/$defs/TrafficSignal"
+        }
+      },
+      "required": [
+        "severity",
+        "traffic",
+        "data_quality"
+      ],
+      "title": "Signals",
+      "type": "object"
+    },
+    "TrafficSignal": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "predicted_congestion_delta": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Predicted Congestion Delta"
+        },
+        "status": {
+          "$ref": "#/$defs/ModelStatus",
+          "default": "ok"
+        }
+      },
+      "title": "TrafficSignal",
+      "type": "object"
+    },
+    "TrustBlock": {
+      "additionalProperties": false,
+      "description": "Per-stream veracity snapshot for one decision (enhancement 1).",
+      "properties": {
+        "availability": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Availability",
+          "type": "object"
+        },
+        "flagged_sources": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Flagged Sources",
+          "type": "array"
+        },
+        "mean_veracity": {
+          "default": 1.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Mean Veracity",
+          "type": "number"
+        },
+        "source_scores": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Source Scores",
+          "type": "object"
+        }
+      },
+      "title": "TrustBlock",
+      "type": "object"
+    },
+    "UnitAssessment": {
+      "additionalProperties": false,
+      "properties": {
+        "estimated_travel_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Estimated road seconds to the incident, when units were ranked by it.",
+          "title": "Estimated Travel S"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "reason_code": {
+          "enum": [
+            "selected_same_zone",
+            "selected_no_same_zone",
+            "selected_eco",
+            "selected_fastest",
+            "operator_override",
+            "route_review",
+            "assigned",
+            "busy",
+            "offline",
+            "other_zone",
+            "higher_id",
+            "lower_eco",
+            "slower",
+            "no_route_estimate",
+            "type_not_needed",
+            "low_priority"
+          ],
+          "title": "Reason Code",
+          "type": "string"
+        },
+        "resource_id": {
+          "title": "Resource Id",
+          "type": "string"
+        },
+        "selected": {
+          "title": "Selected",
+          "type": "boolean"
+        },
+        "status": {
+          "$ref": "#/$defs/ResourceStatus",
+          "description": "Status when the choice was made."
+        },
+        "type": {
+          "$ref": "#/$defs/ResourceType"
+        },
+        "zone": {
+          "$ref": "#/$defs/Zone"
+        }
+      },
+      "required": [
+        "resource_id",
+        "type",
+        "zone",
+        "status",
+        "selected",
+        "reason_code",
+        "reason"
+      ],
+      "title": "UnitAssessment",
+      "type": "object"
+    },
+    "UnitReview": {
+      "additionalProperties": false,
+      "description": "Units of the requested types, and why each was or was not dispatched.",
+      "properties": {
+        "fallback_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Why road time was not used, when zone and ID ruled.",
+          "title": "Fallback Reason"
+        },
+        "position_source": {
+          "anyOf": [
+            {
+              "enum": [
+                "simulation",
+                "station_and_report"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Where the positions behind road times came from.",
+          "title": "Position Source"
+        },
+        "ranking": {
+          "anyOf": [
+            {
+              "enum": [
+                "road_time",
+                "zone_then_id",
+                "eco_score"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Rule that ordered the free units; null if nothing was dispatched.",
+          "title": "Ranking"
+        },
+        "type_substitution": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Set when Laya's recommended unit types did not suit the incident and the policy table's were used: what Laya recommended and what was used instead.",
+          "title": "Type Substitution"
+        },
+        "unavailable_types": {
+          "description": "Requested types with no available unit.",
+          "items": {
+            "$ref": "#/$defs/ResourceType"
+          },
+          "title": "Unavailable Types",
+          "type": "array"
+        },
+        "units": {
+          "items": {
+            "$ref": "#/$defs/UnitAssessment"
+          },
+          "title": "Units",
+          "type": "array"
+        }
+      },
+      "title": "UnitReview",
+      "type": "object"
+    },
+    "Zone": {
+      "enum": [
+        "north",
+        "south",
+        "east",
+        "west",
+        "central"
+      ],
+      "title": "Zone",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "assigned_resource_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Assigned Resource Ids",
+      "type": "array"
+    },
+    "available_resource_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Available Resource Ids",
+      "type": "array"
+    },
+    "decision_id": {
+      "title": "Decision Id",
+      "type": "string"
+    },
+    "decision_time_simulated": {
+      "format": "date-time",
+      "title": "Decision Time Simulated",
+      "type": "string"
+    },
+    "dry_run": {
+      "default": false,
+      "title": "Dry Run",
+      "type": "boolean"
+    },
+    "incident_id": {
+      "title": "Incident Id",
+      "type": "string"
+    },
+    "laya": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LayaBlock"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "laya_answer_confidence": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Laya Answer Confidence"
+    },
+    "lineage": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LineageBlock"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "matched_rules": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Matched Rules",
+      "type": "array"
+    },
+    "objective_weights": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "description": "Objective weights active when this decision was generated (response_time / equity / emissions); enhancement 2 audit-trace completeness.",
+      "title": "Objective Weights",
+      "type": "object"
+    },
+    "overall_confidence": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Overall Confidence"
+    },
+    "override": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/OverrideRecord"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "policy_id": {
+      "default": "city-priority-policy",
+      "title": "Policy Id",
+      "type": "string"
+    },
+    "policy_position": {
+      "$ref": "#/$defs/PolicyPosition",
+      "default": "RESPONSE_TIME"
+    },
+    "policy_version": {
+      "default": "0.1.0",
+      "title": "Policy Version",
+      "type": "string"
+    },
+    "priority": {
+      "$ref": "#/$defs/Priority"
+    },
+    "reasons": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Reasons",
+      "type": "array"
+    },
+    "recommended_resources": {
+      "items": {
+        "$ref": "#/$defs/ResourceType"
+      },
+      "title": "Recommended Resources",
+      "type": "array"
+    },
+    "signals": {
+      "$ref": "#/$defs/Signals"
+    },
+    "state": {
+      "$ref": "#/$defs/DecisionState"
+    },
+    "trust": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TrustBlock"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Per-stream veracity snapshot; enhancement 1 adversarial robustness."
+    },
+    "unit_review": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/UnitReview"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "None when allocation was not evaluated (held or rejected cases)."
+    }
+  },
+  "required": [
+    "decision_id",
+    "incident_id",
+    "state",
+    "priority",
+    "signals",
+    "decision_time_simulated"
+  ],
+  "title": "DecisionRecord",
+  "type": "object"
+}

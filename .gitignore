@@ -1,0 +1,44 @@
+__pycache__/
+
+# serving runtime artifacts
+serving/audit.db*
+*.pyc
+.venv-bench/
+.DS_Store
+.Rhistory
+
+# uv / local envs
+.venv/
+
+# subagent session scratch (SDD workspace)
+.superpowers/
+jevcity/audit/*.db*
+
+# local env / secrets (copy .env.example, never commit the real file)
+.env
+.env.*
+!.env.example
+
+# local agent tooling
+.opencode/
+.freebuff/
+.gstack/
+
+# CI artifacts
+junit.xml
+# fresh eval runs stay local; curated, cited results are force-added (git add -f)
+# on purpose so a stray re-run never lands in a commit
+evals/results/eval-jevcity-*.json
+evals/results/eval-AppleM1Pro-*.json
+
+# local requirements PDF (untracked by design)
+jevcity-enhancements-must.pdf
+datasets/vision/images/
+datasets/vision/serving-images/
+
+# local vite cache from city-simulator scratch runs
+city-simulator/.vite/
+
+# local dashboard screenshots and responsive preview scratch config
+picsofdashboard/
+dashboard/vite.responsive.config.ts

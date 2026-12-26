@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#070b16" />
+    <script>
+      // The colours before the first paint: the saved choice, else what the system uses. `src/lib/theme.ts` does the rest.
+      (function () {
+        var saved = null;
+        try {
+          saved = localStorage.getItem('jevcity-theme');
+        } catch (e) {}
+        var light = saved === 'light' || (saved !== 'dark' && matchMedia('(prefers-color-scheme: light)').matches);
+        document.documentElement.dataset.theme = light ? 'light' : 'dark';
+        if (light) document.querySelector('meta[name="theme-color"]').content = '#f3f6fb';
+      })();
+    </script>
+    <meta name="description" content="JevCity connects urban incident monitoring, decision intelligence, emergency resource coordination and verifiable operational records." />
+    <!-- The fonts come from this app (src/fonts.css, public/fonts), never from another host. -->
+    <link rel="preload" href="/fonts/manrope-latin-var.woff2" as="font" type="font/woff2" crossorigin />
+    <title>JevCity — Autonomous Decision Intelligence Platform</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

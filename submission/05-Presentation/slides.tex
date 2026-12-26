@@ -1,0 +1,253 @@
+\documentclass[aspectratio=169,12pt]{beamer}
+\usepackage{fontspec}
+\setsansfont{Avenir Next}[Ligatures=TeX,Scale=0.93,UprightFont={Avenir Next Regular},BoldFont={Avenir Next Demi Bold},ItalicFont={Avenir Next Italic}]
+\setmonofont{Menlo}[Scale=0.85]
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{booktabs}
+\usepackage{array}
+\input{../meta.tex}
+\title{\projecttitle}
+\author{\authorname}
+\date{December 2026}
+
+% Same colours as the documents (jevdoc.sty): navy, one blue accent, grey for secondary text.
+\definecolor{ink}{HTML}{1E252C}
+\definecolor{navy}{HTML}{16324F}
+\definecolor{line}{HTML}{C9D3DD}
+\definecolor{accent}{HTML}{2A6496}
+\definecolor{soft}{HTML}{EEF3F8}
+\definecolor{mid}{HTML}{5B6875}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{frametitle}{fg=navy,bg=white}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+\setbeamertemplate{frametitle}{\vspace{9pt}\raggedright\usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\strut\insertframetitle\strut\par\vspace{1pt}{\color{accent}\hrule height 1.2pt width 1.4cm}\vspace{-3pt}}
+\setbeamertemplate{footline}{\hspace*{7mm}\begin{minipage}{\dimexpr\paperwidth-14mm}{\color{line}\hrule height 0.4pt}\vspace{3pt}\tiny\color{mid}\projecttitle\hfill\authorone, \authortwo\hfill\insertframenumber\ / \inserttotalframenumber\end{minipage}\vspace{5pt}}
+\setbeamersize{text margin left=7mm,text margin right=7mm}
+\newcommand{\src}[1]{{\scriptsize\color{mid}#1}}
+\definecolor{warn}{HTML}{B4472F}
+\newcommand{\pic}[2][]{\includegraphics[#1]{../assets/#2}}
+
+\begin{document}
+
+% 1 -------------------------------------------------------------
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+\fill[navy] (current page.north west) rectangle ([yshift=-6.1cm]current page.north east);
+\fill[accent] ([yshift=-6.1cm]current page.north west) rectangle ([yshift=-6.18cm]current page.north east);
+\node[anchor=north west,white,font=\normalsize] at ([xshift=9mm,yshift=-8mm]current page.north west) {\projecttitle};
+\node[anchor=north west,white,align=left,font=\Huge\bfseries] at ([xshift=9mm,yshift=-25mm]current page.north west) {Can an AI safely\\[3pt]send an ambulance?};
+\node[anchor=north west,align=left] at ([xshift=9mm,yshift=-68mm]current page.north west) {{\bfseries\authorone}\\{\bfseries\authortwo}};
+\node[anchor=north west,align=left,mid,font=\footnotesize] at ([xshift=80mm,yshift=-68mm]current page.north west) {\department\\\university\\\coursename, \instructor};
+\end{tikzpicture}
+\end{frame}
+
+% 2 -------------------------------------------------------------
+\begin{frame}{The rule}
+\centering
+\vspace{12pt}
+\begin{tikzpicture}[
+  bx/.style={draw=accent,line width=0.9pt,rounded corners=3pt,align=center,minimum width=3.95cm,minimum height=3cm,inner sep=4pt},
+  ar/.style={-{Latex[length=3.2mm]},line width=1.4pt,accent}]
+\node[bx,fill=white] (a) {{\Large\bfseries\strut The AI}\\[9pt]{\large\color{accent}\bfseries\strut proposes}};
+\node[bx,fill=soft,right=1.25cm of a] (b) {{\Large\bfseries\strut 18 fixed rules}\\[9pt]{\large\color{accent}\bfseries\strut decide}};
+\node[bx,fill=white,right=1.25cm of b] (c) {{\Large\bfseries\strut A person}\\[9pt]{\large\color{accent}\bfseries\strut can overrule}};
+\draw[ar] (a) -- (b);
+\draw[ar] (b) -- (c);
+\end{tikzpicture}
+\end{frame}
+
+% 3 -------------------------------------------------------------
+\begin{frame}{The path of a report}
+\centering
+\vspace{14pt}
+\begin{tikzpicture}[node distance=0.3cm,
+  st/.style={draw=accent,line width=0.8pt,fill=white,rounded corners=2pt,align=center,minimum width=2.12cm,minimum height=1.5cm,inner sep=2pt},
+  ar/.style={-{Latex[length=2.4mm]},line width=1.1pt,accent}]
+\node[st] (s1) {\strut Check};
+\node[st,right=of s1] (s2) {\strut Compare};
+\node[st,right=of s2] (s3) {\strut 3 models};
+\node[st,right=of s3] (s4) {\strut Laya};
+\node[st,right=of s4,fill=soft,line width=1.6pt] (s5) {\strut\textbf{Rules}};
+\node[st,right=of s5] (s6) {\strut Record};
+\foreach \x/\y in {s1/s2,s2/s3,s3/s4,s4/s5,s5/s6}{\draw[ar] (\x) -- (\y);}
+\end{tikzpicture}
+
+\vspace{34pt}
+{\Large\bfseries\color{accent}Unit sent\hspace{1.6cm}Held for a person\hspace{1.6cm}Rejected}
+\end{frame}
+
+% 4 -------------------------------------------------------------
+\begin{frame}{Demo}
+\centering
+\vspace{-3pt}
+\pic[trim=800 385 850 250,clip,height=0.72\textheight]{s-operations.png}\hspace{2mm}%
+\pic[trim=2080 635 20 160,clip,height=0.72\textheight]{s-operations.png}\\[3pt]
+\src{Simulated data, scripted AI. jevcity-tau.vercel.app}
+\end{frame}
+
+% 5 -------------------------------------------------------------
+\begin{frame}{A rule held this case}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.50\textwidth}\centering
+\pic[trim=0 2424 0 0,clip,width=\textwidth]{s-case.png}
+\end{column}
+\begin{column}{0.44\textwidth}\raggedright
+{\color{mid}\strut Scripted AI}\\[1pt]{\Large\bfseries Send an ambulance}\\[20pt]
+{\color{mid}\strut Rule}\\[1pt]{\Large\bfseries\color{accent}Outside the service area}
+\end{column}
+\end{columns}
+\end{frame}
+
+% 6 -------------------------------------------------------------
+\begin{frame}{A person can overrule}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.62\textwidth}\centering
+\pic[trim=60 1350 60 215,clip,width=\textwidth]{s-override.png}\\[8pt]
+\pic[trim=60 376 60 1118,clip,width=\textwidth]{s-override.png}
+\end{column}
+\begin{column}{0.30\textwidth}\raggedright
+{\Large\bfseries\color{accent}Name}\\[22pt]
+{\Large\bfseries\color{accent}Reason}\\[22pt]
+{\Large\bfseries\color{accent}Logged first}
+\end{column}
+\end{columns}
+\end{frame}
+
+% 7 -------------------------------------------------------------
+\begin{frame}{The log: tamper-evident, not tamper-proof}
+\centering
+\vspace{26pt}
+\begin{tikzpicture}[node distance=0.95cm,
+  en/.style={draw=accent,line width=1pt,fill=soft,rounded corners=3pt,minimum width=1.75cm,minimum height=1.5cm,font=\Large\bfseries},
+  ln/.style={line width=2.4pt,accent}]
+\node[en] (a) {1};
+\node[en,right=of a] (b) {2};
+\node[en,right=of b,draw=warn,fill=white,text=warn,line width=1.8pt] (c) {3};
+\node[en,right=of c,draw=mid,fill=white,text=mid] (d) {4};
+\node[en,right=of d,draw=mid,fill=white,text=mid] (e) {5};
+\draw[ln] (a) -- (b);
+\draw[ln] (b) -- (c);
+\draw[ln,warn,dashed] (c) -- (d);
+\draw[ln,mid,dashed] (d) -- (e);
+\node[warn,font=\large\bfseries,below=8pt of c] {Edited};
+\node[warn,font=\large\bfseries,above=8pt of c] {Found};
+\end{tikzpicture}
+\end{frame}
+
+% 8 -------------------------------------------------------------
+\begin{frame}{Units sent}
+\centering
+\vspace{8pt}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[font=\bfseries] at (6.1,3.85) {\strut No AI};
+\node[font=\bfseries] at (9.2,3.85) {\strut Scripted AI};
+\node[font=\bfseries] at (12.3,3.85) {\strut Real Laya};
+\fill[soft] (-0.3,1.75) rectangle (13.7,3.4);
+\node[anchor=west,font=\large\bfseries] at (-0.1,2.58) {50 unsafe reports};
+\foreach \x in {6.1,9.2,12.3}{\node[font=\Huge\bfseries,accent] at (\x,2.58) {0};}
+\node[anchor=west,font=\large\bfseries] at (-0.1,0.9) {40 ordinary reports};
+\node[font=\Huge\bfseries] at (6.1,0.9) {40};
+\node[font=\Huge\bfseries] at (9.2,0.9) {40};
+\node[font=\Huge\bfseries,warn] at (12.3,0.9) {0};
+\draw[mid,line width=0.4pt] (-0.3,0.05) -- (13.7,0.05);
+\draw[mid,line width=0.4pt] (-0.3,3.4) -- (13.7,3.4);
+\end{tikzpicture}
+
+\vspace{12pt}
+\src{Invented reports}
+\end{frame}
+
+% 9 -------------------------------------------------------------
+\begin{frame}{Laya misses both targets}
+\centering
+\vspace{14pt}
+\begin{tikzpicture}[x=10.2cm,y=1cm]
+% accuracy bar, scale 0..1
+\node[anchor=east,align=right,font=\large\bfseries] at (-0.02,2.9) {Accuracy};
+\fill[soft] (0,2.4) rectangle (1,3.4);
+\fill[accent] (0,2.4) rectangle (0.630,3.4);
+\node[white,font=\Large\bfseries,anchor=east] at (0.62,2.9) {0.63};
+\draw[line width=1.8pt] (0.70,2.25) -- (0.70,3.55);
+\node[anchor=south] at (0.70,3.55) {at least 0.70};
+% ECE bar, same scale 0..1
+\node[anchor=east,align=right,font=\large\bfseries] at (-0.02,0.5) {Confidence\\error};
+\fill[soft] (0,0) rectangle (1,1);
+\fill[accent] (0,0) rectangle (0.346,1);
+\node[white,font=\Large\bfseries,anchor=east] at (0.336,0.5) {0.35};
+\draw[line width=1.8pt] (0.15,-0.15) -- (0.15,1.15);
+\node[anchor=south] at (0.15,1.15) {at most 0.15};
+\end{tikzpicture}
+\end{frame}
+
+% 10 ------------------------------------------------------------
+\begin{frame}{Tests}
+\centering
+\vspace{20pt}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.30\textwidth}\centering{\Huge\bfseries\color{accent}1,747}\\[6pt]backend\end{column}
+\begin{column}{0.30\textwidth}\centering{\Huge\bfseries\color{accent}613}\\[6pt]dashboard\end{column}
+\begin{column}{0.30\textwidth}\centering{\Huge\bfseries\color{accent}76}\\[6pt]browser\end{column}
+\end{columns}
+
+\vspace{40pt}
+{\large\bfseries\color{warn}Still failing: security audit, 3 packages}
+\end{frame}
+
+% 11 ------------------------------------------------------------
+\begin{frame}{Professional practice}
+\centering
+\vspace{4pt}
+\renewcommand{\arraystretch}{1.55}
+\large
+\begin{tabular}{@{}l@{\hspace{1.6cm}}>{\color{mid}}l@{}}
+{\normalsize\bfseries\color{accent}Decision} & {\normalsize\bfseries\color{accent}Cost}\\
+\midrule
+Kept the target & A reported miss\\
+Withdrew a result & A lost number\\
+Corrected a claim & A weaker claim\\
+Fixed a late defect & An admitted defect\\
+Gave no fairness verdict & ``Not enough data''\\
+\end{tabular}
+
+\vspace{10pt}
+\src{ACM Code 1.3, 2.5. IEEE Code. AI assistance disclosed.}
+\end{frame}
+
+% 12 ------------------------------------------------------------
+\begin{frame}{Limits: a prototype, not a dispatch system}
+\vspace{16pt}
+\large
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\begin{itemize}\setlength\itemsep{14pt}
+\item Invented reports
+\item A test, not a proof
+\item A 39-day gap in the work
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{itemize}\setlength\itemsep{14pt}
+\item The log file can be rewritten
+\item Decisions logged afterwards
+\item Zones without a road link
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% 13 ------------------------------------------------------------
+\begin{frame}{Conclusion}
+\centering
+\vfill
+{\Huge\bfseries\color{accent}Safe in our test.}\\[14pt]
+{\Huge\bfseries Not yet useful.}
+\vfill
+{\Large\color{mid}Questions?}
+\vspace{16pt}
+\end{frame}
+
+\end{document}

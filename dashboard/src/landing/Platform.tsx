@@ -253,6 +253,12 @@ export function Responsibility() {
             Test alternatives in a separate scenario. Compare who receives a unit, which constraints mattered
             and where a person needed to intervene.
           </p>
+          <p className="jc-note">
+            <strong>Test sign-in (optional):</strong> username <code>professor</code> (admin role). Enable
+            with <code>JEVCITY_LOGIN=1</code> and create the account on the command line; the test password
+            is supplied with the demo setup and is not published in this repository. See README → Test
+            sign-in / setup.
+          </p>
         </div>
         <div className="jc-trace jc-reveal">
           <div className="jc-meta">Example decision trace</div>

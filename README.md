@@ -380,6 +380,21 @@ cd dashboard && pnpm install && pnpm build           # dashboard → dashboard/d
 pnpm --dir dashboard dev                             # dashboard dev server (proxies /api → :8200)
 ```
 
+### Test sign-in / setup
+
+Sign-in is off by default (open demo). To use the test account (`professor`, role `admin`):
+
+```bash
+uv run python -m jevcity.api.access add professor --role admin --name "Professor"
+# prompts twice for a 10–256 character password; use the test password supplied with your demo setup
+JEVCITY_LOGIN=1 uv run uvicorn jevcity.api.app:app --no-proxy-headers --port 8200
+```
+
+Open `http://127.0.0.1:8200/dashboard` and sign in with username `professor` and that password.
+Accounts are stored hashed in `jevcity/audit/accounts.db` (gitignored; set `JEVCITY_ACCOUNTS_PATH`
+to move it). Manage them with `python -m jevcity.api.access list | password <username> | remove <username>`.
+See [`docs/jevcity/USER_GUIDE.md`](docs/jevcity/USER_GUIDE.md) (Sign-in and roles) for details.
+
 ## Roadmap
 
 | Phase | Weeks | Deliverable |

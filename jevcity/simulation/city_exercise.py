@@ -11,11 +11,11 @@ from .roads import coordinates, network
 # Each staging point and report point share an actual connected road component.
 # The five components need not be connected to one another.
 SITES = {
-    Zone.CENTRAL: ((0, -129), (-284, 92)),
-    Zone.NORTH: ((2340, -2560), (2030, -2720)),
-    Zone.SOUTH: ((-2030, 2780), (-1690, 2760)),
-    Zone.EAST: ((3300, -820), (3650, -840)),
-    Zone.WEST: ((-2955, 982), (-3290, 1118)),
+    Zone.CENTRAL: ((-318, -55), (-284, 92)),
+    Zone.NORTH: ((-1120, -2556), (-1248, -2672)),
+    Zone.SOUTH: ((-1390, 2777), (-1243, 2747)),
+    Zone.EAST: ((6092, -177), (5907, -244)),
+    Zone.WEST: ((-7918, -524), (-7879, -669)),
 }
 REPORTS = (
     (IncidentType.FIRE, Zone.CENTRAL),
